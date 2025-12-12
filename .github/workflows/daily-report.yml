@@ -1,0 +1,35 @@
+name: 抖音视频日报自动化
+
+on:
+  schedule:
+    - cron: '30 23 * * *'  # UTC 23:30 = 北京时间 7:30，每天跑一次
+  workflow_dispatch:  # 允许手动触发测试
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest  # 免费 Linux 环境
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置 Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: 安装依赖
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 运行主脚本
+      env:  # 这里填你的密钥（环境变量，安全不公开）
+        DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+        KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
+        WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+        TIANAPI_KEY: ${{ secrets.TIANAPI_KEY }}
+      run: python main.py
+
+    - name: 检查日志
+      if: always()  # 即使失败也输出
+      run: echo "任务完成！查看 Actions 日志。"
